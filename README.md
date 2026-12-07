@@ -21,10 +21,9 @@ analytics, deal finding, and model explainability, in English and Kiswahili.
 
 ## Demo
 
-<video src="https://github.com/uchih-a/landiq/raw/main/docs/assets/screenshots/landiq-demo.mp4" controls muted width="100%">
-  Your browser does not support embedded video.
-  <a href="https://github.com/uchih-a/landiq/raw/main/docs/assets/screenshots/landiq-demo.mp4">Watch the demo</a>.
-</video>
+https://github.com/user-attachments/assets/7099bac3-8d3a-4208-a72d-48e54c419678
+
+
 
 *The Deal Finder table: asking KSh/acre, the model estimate with its 80%
 range, and the verdict chip for every cleaned listing (screenshot
