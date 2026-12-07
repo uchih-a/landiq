@@ -19,18 +19,19 @@ analytics, deal finding, and model explainability, in English and Kiswahili.
 > its rows are **not** in the committed CSV or the trained model in this
 > snapshot. See [data and legal notes](docs/data-and-legal.md).
 
-![Main prediction result: the Deal Finder table showing each listing's asking price per acre, the model estimate with its 80% range, and a verdict chip](docs/assets/screenshots/landiq-demo.mp4)
+## Demo
+
+<video src="https://github.com/uchih-a/kenya-land-valuation/raw/main/docs/assets/screenshots/landiq-demo.mp4" controls muted width="100%">
+  Your browser does not support embedded video.
+  <a href="https://github.com/uchih-a/kenya-land-valuation/raw/main/docs/assets/screenshots/landiq-demo.mp4">Watch the demo</a>.
+</video>
 
 *The Deal Finder table: asking KSh/acre, the model estimate with its 80%
 range, and the verdict chip for every cleaned listing (screenshot
 [02](docs/assets/screenshots/02-suspect.png) shows the same view with
 Suspect data chips revealed).*
 
-<!--
-VIDEO URL: TBC — 45-second demo to be recorded; poster image pending.
-Block commented out so no broken image or link renders on the README.
-[![Watch the 45-second demo](docs/assets/video-poster.png)](TBC)
--->
+[![Prefer a still? Open the Suspect data view](docs/assets/screenshots/02-suspect.png)](docs/assets/screenshots/02-suspect.png)
 
 ## Reviewer path (about 5 minutes)
 
