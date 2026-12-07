@@ -21,9 +21,9 @@ analytics, deal finding, and model explainability, in English and Kiswahili.
 
 ## Demo
 
-<video src="https://github.com/uchih-a/kenya-land-valuation/raw/main/docs/assets/screenshots/landiq-demo.mp4" controls muted width="100%">
+<video src="https://github.com/uchih-a/landiq/raw/main/docs/assets/screenshots/landiq-demo.mp4" controls muted width="100%">
   Your browser does not support embedded video.
-  <a href="https://github.com/uchih-a/kenya-land-valuation/raw/main/docs/assets/screenshots/landiq-demo.mp4">Watch the demo</a>.
+  <a href="https://github.com/uchih-a/landiq/raw/main/docs/assets/screenshots/landiq-demo.mp4">Watch the demo</a>.
 </video>
 
 *The Deal Finder table: asking KSh/acre, the model estimate with its 80%
