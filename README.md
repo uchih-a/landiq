@@ -19,7 +19,7 @@ analytics, deal finding, and model explainability, in English and Kiswahili.
 > its rows are **not** in the committed CSV or the trained model in this
 > snapshot. See [data and legal notes](docs/data-and-legal.md).
 
-![Main prediction result: the Deal Finder table showing each listing's asking price per acre, the model estimate with its 80% range, and a verdict chip](docs/assets/screenshots/01-prediction.png)
+![Main prediction result: the Deal Finder table showing each listing's asking price per acre, the model estimate with its 80% range, and a verdict chip](docs/assets/screenshots/landiq-demo.mp4)
 
 *The Deal Finder table: asking KSh/acre, the model estimate with its 80%
 range, and the verdict chip for every cleaned listing (screenshot
