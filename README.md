@@ -21,7 +21,11 @@ analytics, deal finding, and model explainability, in English and Kiswahili.
 
 ## Demo
 
+<<<<<<< HEAD
 https://github.com/user-attachments/assets/7099bac3-8d3a-4208-a72d-48e54c41967
+=======
+https://github.com/user-attachments/assets/7099bac3-8d3a-4208-a72d-48e54c419678
+>>>>>>> origin/main
 
 
 
@@ -48,6 +52,7 @@ Suspect data chips revealed).*
 
 The full documentation index lives in [docs/README.md](docs/README.md).
 
+<<<<<<< HEAD
 ## Dataset & scraper
 
 The Property24 Kenya listings dataset (`property24_kenya_finals.csv`) and the
@@ -58,6 +63,8 @@ scraper used to collect it live in a separate repository:
 Download `property24_kenya_finals.csv` from that repository before running
 `notebook/01_data_preparation_and_feature_engineering.ipynb`.
 
+=======
+>>>>>>> origin/main
 ## Quick start
 
 The trained artifacts are **NOT in git** — they are large model and spatial
@@ -75,8 +82,13 @@ cp .env.example .env
 #    notebook/01_data_preparation_and_feature_engineering.ipynb
 #    notebook/02_exploratory_data_analysis.ipynb
 #    notebook/03_modelling.ipynb
+<<<<<<< HEAD
 #    Notebook 1 reads property24_kenya_finals.csv from
 #    https://github.com/uchih-a/scrapper and exports artifacts/ at the end.
+=======
+#    Notebook 1 reads the scraped CSV (property24_kenya_finals.csv, in this
+#    repo) and the notebooks export artifacts/ at the end.
+>>>>>>> origin/main
 
 # 3. Copy the artifacts the notebooks produced into ./artifacts/
 #    (models, app_exports, spatial GPKGs — see docs/artifacts.md)
