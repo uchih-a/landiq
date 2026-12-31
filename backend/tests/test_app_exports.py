@@ -428,6 +428,9 @@ def _all_tiny_exports() -> dict:
         "metrics.json": _tiny_metrics_json(),
         "feature_labels.json": _tiny_feature_labels(),
         "county_summary.csv": _tiny_county_summary(),
+        "county_investment_scores.csv": pd.DataFrame(
+            [{"county": "Nairobi", "n_listings": 100, "median_price_per_acre_ksh": 1e8, "affordability": 0.1, "amenities": 0.9, "accessibility": 0.8, "infrastructure": 0.7, "proximity": 0.9, "composite": 0.62, "rank": 1}]
+        ),
         "metrics_table.csv": _tiny_metrics_table(),
         "feature_evaluation.csv": _tiny_feature_evaluation(),
         "shap_global.csv": _tiny_shap_global(),
@@ -753,7 +756,7 @@ class TestAppExportsRegistry:
         assert reg.feature_importance_df is not None
         assert reg.listings_scored_df is not None
         assert reg.missing_files == []
-        assert len(reg.loaded_files) == 11
+        assert len(reg.loaded_files) == 12
 
     def test_load_with_no_files(self, tmp_path):
         from app.services.app_exports import AppExportsRegistry
@@ -761,7 +764,7 @@ class TestAppExportsRegistry:
         reg = AppExportsRegistry(artifacts_dir=str(tmp_path)).load()
         assert reg.manifest is None
         assert reg.listings_scored_df is None
-        assert len(reg.missing_files) == 11
+        assert len(reg.missing_files) == 12
         assert reg.loaded_files == []
 
     def test_load_with_partial_files(self, tmp_path):

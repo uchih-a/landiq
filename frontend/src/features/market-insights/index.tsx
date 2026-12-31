@@ -1,30 +1,8 @@
 /**
- * Market Insights — the F5 screen (P3b real-data round).
+ * Market Insights — full-width three-view Kenya map + deep-dive overlay +
+ * county ranking + distance scatter.
  *
- * Layout:
- *   ┌─────────────────────────────────────────────────────────────────┐
- *   │ Market Insights            [Filter Property type]  [Deal Finder] │
- *   ├──────────────────────────────────────┬──────────────────────────┤
- *   │  MapLibre choropleth (8 cols)        │  County deep-dive (4)    │
- *   ├──────────────────────────────────────┴──────────────────────────┤
- *   │  Highest / lowest ranked counties (toggle + whisker/IQR bars)   │
- *   ├──────────────────────────────────────────────────────────────────┤
- *   │  Price vs distance scatter + server trend (full width)           │
- *   └──────────────────────────────────────────────────────────────────┘
- *
- * Data (P3b):
- *  - `useCountySummary(propType)` → medians/IQR/counts + data-driven
- *    price bands + property-type options, all filtered by prop_type.
- *  - `useCountyBoundaries()` → GeoJSON choropleth (unchanged).
- *  - `useCountyDistanceProfile(county, propType)` → the scatter's
- *    whole-county sample + SERVER-side trend (replaces the old
- *    page-1-of-200 client-side sample, which was a biased page of a
- *    sorted list).
- *
- * Selection (county) + filter (prop type) live in the URL (?county=&type=):
- * read on mount, written on change (replace for county clicks), unknown
- * values ignored without crashing — so Overview's ?county= deep-link
- * works and the state survives reload.
+ * URL state: ?view=spatial|median|surface&county=&type=
  */
 import { useCallback, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -34,20 +12,24 @@ import { EmptyState, PillButton, PillDropdown, ValuationCard } from '@/component
 import { useCountyBoundaries, useCountySummary } from '@/lib/api/hooks';
 import type { CountySummaryRow } from '@/lib/api/types';
 import { formatMoney } from '@/lib/currency/format';
+import { useLocale } from '@/lib/i18n/useLocale';
 
 import { CountyPriceGrid } from './CountyPriceGrid';
 import { CountyRankList } from './CountyRankList';
 import { PriceDistanceScatter } from './PriceDistanceScatter';
 import { ALL_VALUE } from './helpers';
-import { useLocale } from '@/lib/i18n/useLocale';
+import type { MarketMapView } from './mapHelpers';
+
+function parseViewParam(raw: string | null): MarketMapView {
+  if (raw === 'median' || raw === 'surface') return raw;
+  return 'spatial';
+}
 
 export default function MarketInsights() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // ---- URL state: ?county=&type= — read on mount (invalid values
-  //      ignored, never crash), written on change (replace for county). ----
   const initialCounty = useMemo(() => {
     const v = searchParams.get('county');
     return v && v.trim() !== '' ? v : null;
@@ -56,16 +38,21 @@ export default function MarketInsights() {
     const v = searchParams.get('type');
     return v && v.trim() !== '' ? v : ALL_VALUE;
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const initialView = useMemo(
+    () => parseViewParam(searchParams.get('view')),
+    [], // eslint-disable-line react-hooks/exhaustive-deps
+  );
 
   const [selectedCounty, setSelectedCounty] = useState<string | null>(initialCounty);
   const [propType, setPropType] = useState<string>(initialType);
+  const [view, setView] = useState<MarketMapView>(initialView);
 
-  const summaryQ = useCountySummary(propType === ALL_VALUE ? undefined : propType);
+  const activePropType = propType === ALL_VALUE ? undefined : propType;
+  const summaryQ = useCountySummary(activePropType);
   const boundariesQ = useCountyBoundaries();
 
-  // ---- URL writer: preserves the other param, replaces history. ----
   const syncUrl = useCallback(
-    (next: { county?: string | null; type?: string }) => {
+    (next: { county?: string | null; type?: string; view?: MarketMapView }) => {
       const params = new URLSearchParams(searchParams);
       if (next.county !== undefined) {
         if (next.county) params.set('county', next.county);
@@ -74,6 +61,10 @@ export default function MarketInsights() {
       if (next.type !== undefined) {
         if (next.type && next.type !== ALL_VALUE) params.set('type', next.type);
         else params.delete('type');
+      }
+      if (next.view !== undefined) {
+        if (next.view === 'spatial') params.delete('view');
+        else params.set('view', next.view);
       }
       setSearchParams(params, { replace: true });
     },
@@ -88,10 +79,23 @@ export default function MarketInsights() {
     [syncUrl],
   );
 
+  const onCloseDeepDive = useCallback(() => {
+    setSelectedCounty(null);
+    syncUrl({ county: null });
+  }, [syncUrl]);
+
   const onPropTypeChange = useCallback(
     (v: string) => {
       setPropType(v);
       syncUrl({ type: v });
+    },
+    [syncUrl],
+  );
+
+  const onViewChange = useCallback(
+    (v: MarketMapView) => {
+      setView(v);
+      syncUrl({ view: v });
     },
     [syncUrl],
   );
@@ -102,16 +106,10 @@ export default function MarketInsights() {
       ) ?? null)
     : null;
 
-  // ---- Property-type options from the response (data-driven; three
-  //      canonical types).  If the options are unavailable (summary
-  //      still loading / error), the dropdown shows a retry state and
-  //      no fallback list. ----
   const propTypeOptions = useMemo(() => {
     const base = [{ value: ALL_VALUE, label: t('market.allPropertyTypes') }];
     const types = summaryQ.data?.property_types ?? [];
     if (types.length === 0 && (summaryQ.isError || summaryQ.isLoading)) {
-      // Unavailable — the dropdown renders with just the "all" entry and
-      // the card-level error/retry handles surfacing it.
       return base;
     }
     return [
@@ -120,7 +118,6 @@ export default function MarketInsights() {
     ];
   }, [summaryQ.data, summaryQ.isLoading, summaryQ.isError, t]);
 
-  // P3b: "See listings in Deal Finder" passes county + prop_type.
   function handleSeeInDealFinder() {
     const params = new URLSearchParams();
     if (selectedCounty) params.set('county', selectedCounty);
@@ -129,7 +126,6 @@ export default function MarketInsights() {
     navigate(qs ? `/deal-finder?${qs}` : '/deal-finder');
   }
 
-  // Honest empty state: the filter yields no counties.
   const noCounties =
     !summaryQ.isLoading &&
     !summaryQ.isError &&
@@ -137,7 +133,7 @@ export default function MarketInsights() {
 
   return (
     <div className="flex flex-col gap-space-xl p-margin max-w-[1400px] mx-auto">
-      {/* ---- Header ---- */}
+      {/* Header */}
       <header className="flex flex-col gap-space-md pt-2">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-space-md">
           <div>
@@ -175,11 +171,15 @@ export default function MarketInsights() {
               onChange={onPropTypeChange}
             />
           )}
-          {summaryQ.data && summaryQ.data.unmapped_prop_type_rows != null && summaryQ.data.unmapped_prop_type_rows > 0 && (
-            <span className="text-caption-sm text-secondary italic">
-              {t('market.unmappedPropTypes', { n: summaryQ.data.unmapped_prop_type_rows })}
-            </span>
-          )}
+          {summaryQ.data &&
+            summaryQ.data.unmapped_prop_type_rows != null &&
+            summaryQ.data.unmapped_prop_type_rows > 0 && (
+              <span className="text-caption-sm text-secondary italic">
+                {t('market.unmappedPropTypes', {
+                  n: summaryQ.data.unmapped_prop_type_rows,
+                })}
+              </span>
+            )}
           {summaryQ.data?.data_quality === 'min_county_n_missing' && (
             <span className="text-caption-sm text-secondary italic">
               {t('market.minCountyNMissing')}
@@ -198,37 +198,30 @@ export default function MarketInsights() {
         />
       ) : (
         <>
-          {/* ---- MapLibre choropleth + deep-dive panel ---- */}
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-8">
-              <CountyPriceGrid
-                summaryQ={summaryQ}
-                boundariesQ={boundariesQ}
-                selectedCounty={selectedCounty}
-                onSelectCounty={onCountySelect}
-              />
-            </div>
-            <div className="lg:col-span-4">
-              {selectedRow ? (
-                <DeepDive row={selectedRow} />
-              ) : (
-                <EmptyState
-                  icon="location_searching"
-                  title={t('market.countyDeepDive')}
-                  message={t('market.deepDiveHint')}
-                />
-              )}
-            </div>
-          </section>
+          {/* Full-width tall map card with deep-dive overlay */}
+          <CountyPriceGrid
+            summaryQ={summaryQ}
+            boundariesQ={boundariesQ}
+            propType={activePropType}
+            view={view}
+            onViewChange={onViewChange}
+            selectedCounty={selectedCounty}
+            onSelectCounty={onCountySelect}
+            deepDive={
+              selectedRow ? (
+                <DeepDive row={selectedRow} onClose={onCloseDeepDive} />
+              ) : undefined
+            }
+          />
 
-          {/* ---- Ranked list (full width) ---- */}
+          {/* Ranked list (full width) */}
           <CountyRankList
             summaryQ={summaryQ}
             selectedCounty={selectedCounty}
             onSelectCounty={onCountySelect}
           />
 
-          {/* ---- Price vs distance scatter (full width) ---- */}
+          {/* Price vs distance scatter (full width) */}
           <PriceDistanceScatter county={selectedCounty} propType={propType} />
         </>
       )}
@@ -236,38 +229,52 @@ export default function MarketInsights() {
   );
 }
 
-/**
- * DeepDive — the right-hand panel that appears once a county is selected.
- * P3b: every value from the summary row for the CURRENT filter; the
- * "small sample" badge from n_below_min_county_n; numbers via the
- * locale-aware helper; all strings via i18n.
- */
-function DeepDive({ row }: { row: CountySummaryRow }) {
+function DeepDive({
+  row,
+  onClose,
+}: {
+  row: CountySummaryRow;
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   const locale = useLocale();
   return (
-    <ValuationCard>
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-headline-section text-headline-section text-on-surface">
-          {row.county}
-        </h3>
-        {row.n_below_min_county_n && (
-          <span className="px-2 py-0.5 rounded-full bg-surface-container-highest text-secondary text-caption-sm font-caption-sm">
-            {t('market.smallSample')}
-          </span>
-        )}
-      </div>
-      <div className="flex flex-col gap-4">
+    <ValuationCard className="bg-surface-container-lowest/95 backdrop-blur-sm shadow-level-2">
+      <div className="flex items-start justify-between gap-2 mb-3">
         <div>
-          <div className="text-label-uppercase font-label-uppercase text-secondary mb-1">
+          <h3 className="font-headline-section text-headline-section text-on-surface">
+            {row.county}
+          </h3>
+          {row.n_below_min_county_n && (
+            <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-surface-container-highest text-secondary text-caption-sm font-caption-sm">
+              {t('market.smallSample')}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('market.closeDeepDive')}
+          className="w-7 h-7 rounded-full hover:bg-surface-container flex items-center justify-center text-secondary hover:text-on-surface"
+        >
+          <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+            close
+          </span>
+        </button>
+      </div>
+      <div className="flex flex-col gap-3">
+        <div>
+          <div className="text-label-uppercase font-label-uppercase text-secondary mb-0.5">
             {t('market.medianPerAcre')}
           </div>
           <div className="font-outfit text-display-kpi-mobile text-on-surface font-light tracking-tight">
-            {row.median_price_per_acre_ksh != null ? formatMoney(row.median_price_per_acre_ksh) : '—'}
+            {row.median_price_per_acre_ksh != null
+              ? formatMoney(row.median_price_per_acre_ksh)
+              : '—'}
           </div>
         </div>
         <div>
-          <div className="text-label-uppercase font-label-uppercase text-secondary mb-1">
+          <div className="text-label-uppercase font-label-uppercase text-secondary mb-0.5">
             {t('market.interquartileRange')}
           </div>
           <div className="text-body-medium font-body-medium text-on-surface">
@@ -277,7 +284,7 @@ function DeepDive({ row }: { row: CountySummaryRow }) {
           </div>
         </div>
         <div>
-          <div className="text-label-uppercase font-label-uppercase text-secondary mb-1">
+          <div className="text-label-uppercase font-label-uppercase text-secondary mb-0.5">
             {t('market.listingsAnalysed')}
           </div>
           <div className="text-body-medium font-body-medium text-on-surface">

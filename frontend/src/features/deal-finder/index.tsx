@@ -31,6 +31,7 @@ import type { ListingsScoredFilters, ListingsScoredRow } from '@/lib/api/types';
 import { CorpusSummary } from './CorpusSummary';
 import { DealMap } from './DealMap';
 import { FiltersBar } from './FiltersBar';
+import { InvestmentRanking } from './InvestmentRanking';
 import { ListingDetailPanel } from './ListingDetailPanel';
 import { ResultsTable } from './ResultsTable';
 import { useLocale } from '@/lib/i18n/useLocale';
@@ -176,6 +177,12 @@ export default function DealFinder() {
     setPage(1);
   }
 
+  function handleCountyChange(v: string) {
+    setCounty(v);
+    resetPage();
+    syncUrl({ county: v === ALL_VALUE ? null : v, page: null });
+  }
+
   function handleRowClick(row: ListingsScoredRow) {
     setSelectedListing((prev) =>
       prev?.listing_no === row.listing_no && prev.listing_no != null ? null : row,
@@ -295,11 +302,7 @@ export default function DealFinder() {
         optionsFailed={optionsFailed}
         onRetryOptions={() => optionsQ.refetch()}
         county={county}
-        onCountyChange={(v) => {
-          setCounty(v);
-          resetPage();
-          syncUrl({ county: v === ALL_VALUE ? null : v, page: null });
-        }}
+        onCountyChange={handleCountyChange}
         propType={propType}
         onPropTypeChange={(v) => {
           setPropType(v);
@@ -351,6 +354,13 @@ export default function DealFinder() {
           syncUrl({ flagged: null, page: null });
         }}
         onResetFilters={handleResetFilters}
+      />
+
+      {/* ---- County investment ranking (Prompt 4) ---- */}
+      <InvestmentRanking
+        selectedCounty={county}
+        onSelectCounty={handleCountyChange}
+        allValue={ALL_VALUE}
       />
 
       {/* ---- Table + detail panel grid ---- */}

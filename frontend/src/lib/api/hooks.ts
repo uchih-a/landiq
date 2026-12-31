@@ -44,6 +44,10 @@ import type {
   CountyListingsResponse,
   CountyRowCountsResponse,
   CountySummaryResponse,
+  InvestmentRankingResponse,
+  MapPointsResponse,
+  NaturalBreaksResponse,
+  PriceSurfaceResponse,
   ExplainabilityResponse,
   FeatureEvaluationResponse,
   GeoJSONFeatureCollection,
@@ -693,4 +697,59 @@ export function getErrorState(error: unknown): ErrorState {
     type: 'generic',
     message: 'Something went wrong.',
   };
+}
+
+// ---------------------------------------------------------------------------
+// Market Insights map charts & Deal Finder investment ranking (Prompts 2–4)
+// ---------------------------------------------------------------------------
+
+/** GET /api/v1/counties/map-points — fetched lazily when the spatial view opens. */
+export function useCountyMapPoints(
+  propType?: string,
+  enabled = true,
+): ApiQueryResult<MapPointsResponse> {
+  const qs = propType ? `?prop_type=${encodeURIComponent(propType)}` : '';
+  return useApiQuery<MapPointsResponse>({
+    queryKey: ['counties', 'map-points', propType ?? 'all'],
+    path: `/counties/map-points${qs}`,
+    staleTime: 1000 * 60 * 10,
+    enabled,
+  });
+}
+
+/** GET /api/v1/counties/natural-breaks — Fisher-Jenks classes for median price view. */
+export function useCountyNaturalBreaks(
+  propType?: string,
+  enabled = true,
+): ApiQueryResult<NaturalBreaksResponse> {
+  const qs = propType ? `?prop_type=${encodeURIComponent(propType)}` : '';
+  return useApiQuery<NaturalBreaksResponse>({
+    queryKey: ['counties', 'natural-breaks', propType ?? 'all'],
+    path: `/counties/natural-breaks${qs}`,
+    staleTime: 1000 * 60 * 10,
+    enabled,
+  });
+}
+
+/** GET /api/v1/counties/price-surface — Gaussian-kernel smoothed surface. */
+export function useCountyPriceSurface(
+  propType?: string,
+  enabled = true,
+): ApiQueryResult<PriceSurfaceResponse> {
+  const qs = propType ? `?prop_type=${encodeURIComponent(propType)}` : '';
+  return useApiQuery<PriceSurfaceResponse>({
+    queryKey: ['counties', 'price-surface', propType ?? 'all'],
+    path: `/counties/price-surface${qs}`,
+    staleTime: 1000 * 60 * 30,
+    enabled,
+  });
+}
+
+/** GET /api/v1/counties/investment-ranking — Deal Finder top counties chart. */
+export function useCountyInvestmentRanking(): ApiQueryResult<InvestmentRankingResponse> {
+  return useApiQuery<InvestmentRankingResponse>({
+    queryKey: ['counties', 'investment-ranking'],
+    path: '/counties/investment-ranking',
+    staleTime: 1000 * 60 * 30,
+  });
 }

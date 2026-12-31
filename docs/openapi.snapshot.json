@@ -333,6 +333,184 @@
         }
       }
     },
+    "/api/v1/counties/map-points": {
+      "get": {
+        "tags": [
+          "market-charts"
+        ],
+        "summary": "Counties Map Points",
+        "description": "Cleaned, geocoded listing points for the Spatial Distribution map.",
+        "operationId": "counties_map_points_api_v1_counties_map_points_get",
+        "parameters": [
+          {
+            "name": "prop_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional canonical property-type filter (Land, Farm, Commercial).",
+              "title": "Prop Type"
+            },
+            "description": "Optional canonical property-type filter (Land, Farm, Commercial)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapPointsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/counties/natural-breaks": {
+      "get": {
+        "tags": [
+          "market-charts"
+        ],
+        "summary": "Counties Natural Breaks",
+        "description": "Fisher-Jenks natural breaks (up to 5 classes) over eligible county medians.",
+        "operationId": "counties_natural_breaks_api_v1_counties_natural_breaks_get",
+        "parameters": [
+          {
+            "name": "prop_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional canonical property-type filter (Land, Farm, Commercial).",
+              "title": "Prop Type"
+            },
+            "description": "Optional canonical property-type filter (Land, Farm, Commercial)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NaturalBreaksResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/counties/price-surface": {
+      "get": {
+        "tags": [
+          "market-charts"
+        ],
+        "summary": "Counties Price Surface",
+        "description": "Gaussian-kernel smoothed log(price per acre) surface (Cell 3.4 port).",
+        "operationId": "counties_price_surface_api_v1_counties_price_surface_get",
+        "parameters": [
+          {
+            "name": "prop_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional canonical property-type filter (Land, Farm, Commercial).",
+              "title": "Prop Type"
+            },
+            "description": "Optional canonical property-type filter (Land, Farm, Commercial)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceSurfaceResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/counties/investment-ranking": {
+      "get": {
+        "tags": [
+          "market-charts"
+        ],
+        "summary": "Counties Investment Ranking",
+        "description": "Illustrative multi-dimension county investment ranking (Prompt 2).",
+        "operationId": "counties_investment_ranking_api_v1_counties_investment_ranking_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestmentRankingResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/model/metrics": {
       "get": {
         "tags": [
@@ -550,8 +728,8 @@
             "required": true,
             "schema": {
               "type": "number",
-              "maximum": 90,
-              "minimum": -90,
+              "maximum": 90.0,
+              "minimum": -90.0,
               "description": "Latitude (WGS84)",
               "title": "Lat"
             },
@@ -563,8 +741,8 @@
             "required": true,
             "schema": {
               "type": "number",
-              "maximum": 180,
-              "minimum": -180,
+              "maximum": 180.0,
+              "minimum": -180.0,
               "description": "Longitude (WGS84)",
               "title": "Lon"
             },
@@ -576,8 +754,8 @@
             "required": false,
             "schema": {
               "type": "number",
-              "maximum": 50,
-              "exclusiveMinimum": 0,
+              "maximum": 50.0,
+              "exclusiveMinimum": 0.0,
               "description": "Search radius in km (default 5)",
               "default": 5.0,
               "title": "Radius Km"
@@ -929,7 +1107,7 @@
             "required": false,
             "schema": {
               "type": "number",
-              "exclusiveMinimum": 0,
+              "exclusiveMinimum": 0.0,
               "description": "Search radius around the listing (km).  No cap \u2014 the allowed values are served by /listings/options (nearby_defaults).",
               "default": 50,
               "title": "Radius Km"
@@ -1482,6 +1660,30 @@
         ],
         "title": "BySizeBandBlock",
         "description": "The size-band series for the filtered selection (county-filtered if\na county is selected, otherwise national) plus, when a county is\nselected, a ``comparison`` series for the national view so the chart\ncan draw both lines."
+      },
+      "CityPoint": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "lat",
+          "lon"
+        ],
+        "title": "CityPoint",
+        "description": "A Kenyan reference city marker served from canonical constants."
       },
       "ComparableListingResponse": {
         "properties": {
@@ -3099,6 +3301,126 @@
         ],
         "title": "HealthResponse"
       },
+      "InvestmentCountyRow": {
+        "properties": {
+          "county": {
+            "type": "string",
+            "title": "County"
+          },
+          "n_listings": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Listings"
+          },
+          "median_price_per_acre_ksh": {
+            "type": "number",
+            "title": "Median Price Per Acre Ksh"
+          },
+          "scores": {
+            "$ref": "#/components/schemas/InvestmentScores"
+          },
+          "composite": {
+            "type": "number",
+            "title": "Composite"
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "county",
+          "n_listings",
+          "median_price_per_acre_ksh",
+          "scores",
+          "composite",
+          "rank"
+        ],
+        "title": "InvestmentCountyRow",
+        "description": "One eligible county in the investment-ranking response."
+      },
+      "InvestmentRankingResponse": {
+        "properties": {
+          "weights": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Weights"
+          },
+          "min_county_n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min County N"
+          },
+          "counties": {
+            "items": {
+              "$ref": "#/components/schemas/InvestmentCountyRow"
+            },
+            "type": "array",
+            "title": "Counties"
+          }
+        },
+        "type": "object",
+        "required": [
+          "weights",
+          "counties"
+        ],
+        "title": "InvestmentRankingResponse",
+        "description": "GET /api/v1/counties/investment-ranking response."
+      },
+      "InvestmentScores": {
+        "properties": {
+          "affordability": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Affordability"
+          },
+          "amenities": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Amenities"
+          },
+          "accessibility": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Accessibility"
+          },
+          "infrastructure": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Infrastructure"
+          },
+          "proximity": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Proximity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "affordability",
+          "amenities",
+          "accessibility",
+          "infrastructure",
+          "proximity"
+        ],
+        "title": "InvestmentScores",
+        "description": "Normalised (0..1) per-dimension scores for one county."
+      },
       "ListingsCountyOption": {
         "properties": {
           "name": {
@@ -3466,6 +3788,166 @@
         "title": "LiveExplanationResponse",
         "description": "The driver breakdown + recomputed shares for one prediction."
       },
+      "MapListingPoint": {
+        "properties": {
+          "listing_no": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Listing No"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "county": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "County"
+          },
+          "lat": {
+            "type": "number",
+            "title": "Lat"
+          },
+          "lon": {
+            "type": "number",
+            "title": "Lon"
+          },
+          "size_acres": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size Acres"
+          },
+          "price_per_acre_ksh": {
+            "type": "number",
+            "title": "Price Per Acre Ksh"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lat",
+          "lon",
+          "price_per_acre_ksh"
+        ],
+        "title": "MapListingPoint",
+        "description": "One cleaned, geocoded listing for the Spatial Distribution map."
+      },
+      "MapPointsResponse": {
+        "properties": {
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/MapListingPoint"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "price_min": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Min"
+          },
+          "price_p05": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price P05"
+          },
+          "price_p95": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price P95"
+          },
+          "price_max": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Max"
+          },
+          "cities": {
+            "items": {
+              "$ref": "#/components/schemas/CityPoint"
+            },
+            "type": "array",
+            "title": "Cities"
+          },
+          "n_used": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Used"
+          },
+          "n_excluded": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Excluded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "points",
+          "cities",
+          "n_used",
+          "n_excluded"
+        ],
+        "title": "MapPointsResponse",
+        "description": "GET /api/v1/counties/map-points response."
+      },
       "MetaResponse": {
         "properties": {
           "model_version": {
@@ -3506,7 +3988,6 @@
           "ensemble_weights": {
             "anyOf": [
               {
-                "additionalProperties": true,
                 "type": "object"
               },
               {
@@ -3613,13 +4094,11 @@
             "title": "Created"
           },
           "runs": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Runs"
           },
           "interval_coverage_weighted_ensemble": {
             "items": {
-              "additionalProperties": true,
               "type": "object"
             },
             "type": "array",
@@ -4098,6 +4577,65 @@
         "title": "NamedPOIResult",
         "description": "One named POI from GET /api/v1/places/nearby."
       },
+      "NaturalBreakClass": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Index"
+          },
+          "lower": {
+            "type": "number",
+            "title": "Lower"
+          },
+          "upper": {
+            "type": "number",
+            "title": "Upper"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "lower",
+          "upper"
+        ],
+        "title": "NaturalBreakClass",
+        "description": "One Fisher-Jenks natural-breaks class interval (0 = lowest)."
+      },
+      "NaturalBreaksResponse": {
+        "properties": {
+          "breaks": {
+            "items": {
+              "$ref": "#/components/schemas/NaturalBreakClass"
+            },
+            "type": "array",
+            "title": "Breaks"
+          },
+          "min_county_n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Min County N"
+          },
+          "n_eligible": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Eligible"
+          }
+        },
+        "type": "object",
+        "required": [
+          "breaks",
+          "n_eligible"
+        ],
+        "title": "NaturalBreaksResponse",
+        "description": "GET /api/v1/counties/natural-breaks response."
+      },
       "NearbyListing": {
         "properties": {
           "listing_no": {
@@ -4451,7 +4989,6 @@
             "description": "Total pages at this page_size"
           },
           "filters": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Filters",
             "description": "The filters actually applied (echoed for the client)."
@@ -4689,6 +5226,9 @@
                 },
                 {
                   "type": "string",
+                  "enum": [
+                    "not_sure"
+                  ],
                   "const": "not_sure"
                 },
                 {
@@ -4790,7 +5330,6 @@
             "description": "Which members were actually loaded (post-pruning) and their renormalised weights."
           },
           "diagnostics": {
-            "additionalProperties": true,
             "type": "object",
             "title": "Diagnostics",
             "description": "B1's diagnostics: nearest places, infra source, spatial-index load state."
@@ -5336,6 +5875,110 @@
         "title": "PricePercentiles",
         "description": "Percentile set of the usable per-acre asking prices (KSh).\n\nWeb shows p1 / p50 / p99; mobile m12 shows p10 / p50 / p90 \u2014 both come\nfrom this single block so the two breakpoints never disagree."
       },
+      "PriceSurfaceResponse": {
+        "properties": {
+          "width": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Height"
+          },
+          "bounds": {
+            "$ref": "#/components/schemas/SurfaceBounds"
+          },
+          "values": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Values"
+          },
+          "alpha": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Alpha"
+          },
+          "vmin": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vmin"
+          },
+          "vmax": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vmax"
+          },
+          "h_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "H Km"
+          },
+          "s_ref": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "S Ref"
+          },
+          "n_used": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Used"
+          },
+          "n_excluded": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "N Excluded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "width",
+          "height",
+          "bounds",
+          "values",
+          "alpha",
+          "n_used",
+          "n_excluded"
+        ],
+        "title": "PriceSurfaceResponse",
+        "description": "GET /api/v1/counties/price-surface response.\n\nValues and alpha are flattened in row-major order, **north row first**,\nso index 0 is ``(lat=north, lon=west)`` and matches HTML canvas /\nMapLibre image-source coordinates directly."
+      },
       "PropertyTypeCount": {
         "properties": {
           "name": {
@@ -5836,6 +6479,35 @@
         ],
         "title": "SupportMeasureOption",
         "description": "One support measure group (P5b, additive)."
+      },
+      "SurfaceBounds": {
+        "properties": {
+          "west": {
+            "type": "number",
+            "title": "West"
+          },
+          "south": {
+            "type": "number",
+            "title": "South"
+          },
+          "east": {
+            "type": "number",
+            "title": "East"
+          },
+          "north": {
+            "type": "number",
+            "title": "North"
+          }
+        },
+        "type": "object",
+        "required": [
+          "west",
+          "south",
+          "east",
+          "north"
+        ],
+        "title": "SurfaceBounds",
+        "description": "Geographic bounding box of the smoothed price surface grid."
       },
       "TotalsBlock": {
         "properties": {

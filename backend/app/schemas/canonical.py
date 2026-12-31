@@ -206,3 +206,27 @@ METHODOLOGY: dict[str, Any] = {
         "County baseline",
     ],
 }
+
+
+#: Kenyan reference cities rendered on the Market Insights Spatial Distribution
+#: and Price Surface maps (Prompt 2 / Endpoint 1).
+MAJOR_CITIES: tuple[dict[str, float | str], ...] = (
+    {"name": "Nairobi", "lat": -1.2921, "lon": 36.8219},
+    {"name": "Mombasa", "lat": -4.0435, "lon": 39.6682},
+    {"name": "Kisumu", "lat": -0.1022, "lon": 34.7617},
+    {"name": "Nakuru", "lat": -0.3031, "lon": 36.0800},
+    {"name": "Eldoret", "lat": 0.5143, "lon": 35.2698},
+)
+
+#: Candidate Gaussian-kernel bandwidths (km) evaluated by leave-one-out CV
+#: for GET /api/v1/counties/price-surface (Notebook 2 Cell 3.4).
+SMOOTH_H_CANDIDATES_KM: tuple[int, ...] = (20, 30, 40, 60, 80)
+
+#: Default illustrative investment-ranking weights (sum to 1.0).
+INVESTMENT_DEFAULT_WEIGHTS: dict[str, float] = {
+    "affordability": 0.35,
+    "amenities": 0.20,
+    "accessibility": 0.20,
+    "infrastructure": 0.15,
+    "proximity": 0.10,
+}

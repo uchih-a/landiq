@@ -79,3 +79,34 @@ export const CHART_COLOR_OUTLINE = '#8a7266';
  * range: <=0.05 pale, <=0.2 light, <=0.45 mid, else deep.
  */
 export const PRICE_RAMP_CUTOFFS = { pale: 0.05, light: 0.2, mid: 0.45 } as const;
+
+// ----------------------------------------------------------------------
+// Investment-ranking segment colours (Prompt 4 — matches chart6 PNG).
+// ----------------------------------------------------------------------
+export const INVESTMENT_SEGMENT_COLORS = {
+  affordability: '#5BA3D9',
+  amenities: '#2C6FA3',
+  accessibility: '#F0A830',
+  infrastructure: '#1D3557',
+  proximity: '#2E8B57',
+} as const;
+
+// ----------------------------------------------------------------------
+// Market Insights map sequential ramps (Prompt 3).
+// ----------------------------------------------------------------------
+export const YLORRD_RAMP = [
+  '#ffffb2',
+  '#fed976',
+  '#feb24c',
+  '#fd8d3c',
+  '#f03b20',
+  '#bd0026',
+] as const;
+
+export const DIVERGING_PRICE_RAMP = [
+  '#1a9850',
+  '#91cf60',
+  '#ffffbf',
+  '#fc8d59',
+  '#d73027',
+] as const;

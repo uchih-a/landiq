@@ -22,6 +22,7 @@ from app.api.v1.routers import counties as counties_router
 from app.api.v1.routers import data_explorer as data_explorer_router
 from app.api.v1.routers import health as health_router
 from app.api.v1.routers import listings as listings_router
+from app.api.v1.routers import market_charts as market_charts_router
 from app.api.v1.routers import meta as meta_router
 from app.api.v1.routers import metrics as metrics_router
 from app.api.v1.routers import model as model_router
@@ -328,6 +329,7 @@ def create_app() -> FastAPI:
     app.include_router(meta_router.router, prefix=api_v1_prefix)
     app.include_router(predict_router.router, prefix=api_v1_prefix)
     app.include_router(counties_router.router, prefix=api_v1_prefix)
+    app.include_router(market_charts_router.router, prefix=api_v1_prefix)
     app.include_router(model_router.router, prefix=api_v1_prefix)
     app.include_router(places_router.router, prefix=api_v1_prefix)
     app.include_router(listings_router.router, prefix=api_v1_prefix)

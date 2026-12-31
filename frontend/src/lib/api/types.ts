@@ -970,3 +970,98 @@ export interface OverviewSummaryFilters {
   top_n_counties?: number;
   scatter_limit?: number;
 }
+
+// ---------------------------------------------------------------------------
+// Market Insights maps & Deal Finder investment ranking (Prompts 2–4)
+// ---------------------------------------------------------------------------
+
+export interface CityPoint {
+  name: string;
+  lat: number;
+  lon: number;
+}
+
+export interface MapListingPoint {
+  listing_no: string | null;
+  title: string | null;
+  county: string | null;
+  lat: number;
+  lon: number;
+  size_acres: number | null;
+  price_per_acre_ksh: number;
+  verdict: string | null;
+}
+
+export interface MapPointsResponse {
+  points: MapListingPoint[];
+  price_min: number | null;
+  price_p05: number | null;
+  price_p95: number | null;
+  price_max: number | null;
+  cities: CityPoint[];
+  n_used: number;
+  n_excluded: number;
+}
+
+export interface NaturalBreakClass {
+  index: number;
+  lower: number;
+  upper: number;
+}
+
+export interface NaturalBreaksResponse {
+  breaks: NaturalBreakClass[];
+  min_county_n: number | null;
+  n_eligible: number;
+}
+
+export interface SurfaceBounds {
+  west: number;
+  south: number;
+  east: number;
+  north: number;
+}
+
+export interface PriceSurfaceResponse {
+  width: number;
+  height: number;
+  bounds: SurfaceBounds;
+  values: (number | null)[];
+  alpha: number[];
+  vmin: number | null;
+  vmax: number | null;
+  h_km: number | null;
+  s_ref: number | null;
+  n_used: number;
+  n_excluded: number;
+}
+
+export type InvestmentDimension =
+  | 'affordability'
+  | 'amenities'
+  | 'accessibility'
+  | 'infrastructure'
+  | 'proximity';
+
+export interface InvestmentScores {
+  affordability: number;
+  amenities: number;
+  accessibility: number;
+  infrastructure: number;
+  proximity: number;
+}
+
+export interface InvestmentCountyRow {
+  county: string;
+  n_listings: number;
+  median_price_per_acre_ksh: number;
+  scores: InvestmentScores;
+  composite: number;
+  rank: number;
+}
+
+export interface InvestmentRankingResponse {
+  weights: Record<InvestmentDimension, number>;
+  min_county_n: number | null;
+  counties: InvestmentCountyRow[];
+}
