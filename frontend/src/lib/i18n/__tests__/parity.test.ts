@@ -45,10 +45,8 @@ describe('i18n en/sw key parity', () => {
   it('no duplicate keys within the English block', () => {
     const seen = new Set<string>();
     const dupes: string[] = [];
-    for (const k of [...enKeys]) {
-      // extractKeys uses a Set so duplicates are already collapsed; re-scan
-      // the raw block to detect actual duplicate declarations.
-    }
+    // extractKeys uses a Set so duplicates are already collapsed; re-scan
+    // the raw block to detect actual duplicate declarations.
     const re = /^\s+'([^']+)'\s*:/gm;
     let m: RegExpExecArray | null;
     const all: string[] = [];

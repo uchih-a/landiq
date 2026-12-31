@@ -154,7 +154,7 @@ def run_parity(artifacts_dir: str) -> tuple[bool, pd.DataFrame]:
                 "max_diff": round(max_diff, 4) if not np.isnan(max_diff) else float("nan"),
                 "mean_diff": round(mean_diff, 4) if not np.isnan(mean_diff) else float("nan"),
                 "pass": "PASS" if passed else "FAIL",
-                "worst_listing_numbers": ", ".join(worst_listings),
+                "worst_listing_numbers": ", ".join(str(x) for x in worst_listings),
                 "worst_diffs": ", ".join(f"{d:.4f}" for d in worst_diffs),
             }
         )

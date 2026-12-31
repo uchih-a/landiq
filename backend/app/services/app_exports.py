@@ -59,6 +59,7 @@ APP_EXPORT_FILES_TO_LOAD: list[tuple[str, str]] = [
     ("metrics.json", "metrics_json"),
     ("feature_labels.json", "feature_labels_json"),
     ("county_summary.csv", "county_summary_df"),
+    ("county_investment_scores.csv", "county_investment_scores_df"),
     ("metrics_table.csv", "metrics_table_df"),
     ("feature_evaluation.csv", "feature_evaluation_df"),
     ("shap_global.csv", "shap_global_df"),
@@ -86,6 +87,7 @@ class AppExportsRegistry:
     metrics_json: dict[str, Any] | None = None
     feature_labels_json: dict[str, Any] | None = None
     county_summary_df: pd.DataFrame | None = None
+    county_investment_scores_df: pd.DataFrame | None = None
     metrics_table_df: pd.DataFrame | None = None
     feature_evaluation_df: pd.DataFrame | None = None
     shap_global_df: pd.DataFrame | None = None

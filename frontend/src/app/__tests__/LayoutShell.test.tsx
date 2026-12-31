@@ -72,7 +72,7 @@ afterEach(() => {
   Object.defineProperty(document, 'fullscreenElement', { configurable: true, value: null });
   // @ts-expect-error — delete the mock fns set by the Fullscreen test.
   delete document.documentElement.requestFullscreen;
-  // @ts-expect-error
+  // @ts-expect-error -- test stub
   delete document.exitFullscreen;
 });
 
