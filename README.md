@@ -21,7 +21,9 @@ analytics, deal finding, and model explainability, in English and Kiswahili.
 
 ## Demo
 
-https://github.com/user-attachments/assets/7099bac3-8d3a-4208-a72d-48e54c419678
+https://github.com/user-attachments/assets/24e69ce9-cf34-4100-80b5-33d86221da28
+
+
 
 
 
